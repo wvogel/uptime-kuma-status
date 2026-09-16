@@ -1,8 +1,15 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   uptime-status-admin:
     build: .
     container_name: uptime-status-admin
     restart: unless-stopped
+    logging: *default-logging
     environment:
       - TZ=Europe/Berlin
     env_file: .env
@@ -23,6 +30,7 @@ services:
     build: .
     container_name: uptime-status-public
     restart: unless-stopped
+    logging: *default-logging
     environment:
       - TZ=Europe/Berlin
     env_file: .env
@@ -46,6 +54,7 @@ services:
     image: valkey/valkey:8-alpine
     container_name: uptime-status-valkey
     restart: unless-stopped
+    logging: *default-logging
     healthcheck:
       test: ["CMD", "valkey-cli", "ping"]
       interval: 10s
@@ -59,6 +68,7 @@ services:
     image: quay.io/oauth2-proxy/oauth2-proxy:latest
     container_name: uptime-status-oauth2-proxy
     restart: unless-stopped
+    logging: *default-logging
     env_file: oauth2-proxy.env
     depends_on:
       uptime-status-admin:

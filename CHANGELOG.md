@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Dependencies bumped to the latest PyPI releases as of 2026-12-08 (e.g. fastapi 0.136.0 → 0.165.2)
+- `datetime.utcnow()` replaced by timezone-aware `datetime.now(timezone.utc)` in the incident and instance services
+- No default `SECRET_KEY` is shipped any more; a startup warning appears when the variable is missing (API keys would otherwise be stored unencrypted)
+
+### Fixed
+- Broken logo image after switching the system theme from dark to light: no empty `src`, fallback to the other logo variant, `src` only reassigned when it changes
+
+### Security
+- Shared SAST (Semgrep + Bandit) from `it/ci-templates` is mandatory and gates the deploy stage; Bandit B104 (intentional `0.0.0.0` bind) annotated with `nosec`
+
 ## [0.2.0] - 2026-04-19
 
 ### Added

@@ -39,11 +39,16 @@
     function updateLogo() {
         const logo = document.getElementById("logo");
         if (!logo) return;
-        const src = isDarkActive() ? logo.dataset.dark : logo.dataset.light;
+        const light = logo.dataset.light || "";
+        const dark = logo.dataset.dark || "";
+        // Fall back to the other variant when the current mode's logo is missing,
+        // so a system theme switch never flips the img into a broken/empty src state.
+        const src = isDarkActive() ? (dark || light) : (light || dark);
         if (src) {
-            logo.src = src;
+            if (logo.getAttribute("src") !== src) logo.src = src;
             logo.style.display = "";
         } else {
+            logo.removeAttribute("src");
             logo.style.display = "none";
         }
     }
@@ -263,7 +268,6 @@
         logo.dataset.light = light;
         logo.dataset.dark = dark;
         updateLogo();
-        logo.style.display = (light || dark) ? "" : "none";
     }
 
     function updateOverallBanner(data) {
@@ -513,10 +517,7 @@
 
         // Listen for OS theme changes
         window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
-            if (currentTheme === "auto") {
-                applyTheme("auto");
-                updateLogo();
-            }
+            if (currentTheme === "auto") applyTheme("auto");
         });
 
         // Toggle fullscreen body class for responsive scaling.

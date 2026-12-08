@@ -12,12 +12,15 @@ const STATUS_DATA = JSON.parse({{ data | tojson | replace("</", "<\\/") | tojson
     <!-- Header -->
     <header class="header">
         <div class="header-left">
+            {% set logo_light_url = data.settings.get('logo_light', '') %}
+            {% set logo_dark_url = data.settings.get('logo_dark', '') %}
+            {% set initial_logo = logo_light_url or logo_dark_url %}
             <img id="logo" class="logo"
-                 src="{{ data.settings.get('logo_light', '') }}"
-                 data-light="{{ data.settings.get('logo_light', '') }}"
-                 data-dark="{{ data.settings.get('logo_dark', '') }}"
+                 {% if initial_logo %}src="{{ initial_logo }}"{% endif %}
+                 data-light="{{ logo_light_url }}"
+                 data-dark="{{ logo_dark_url }}"
                  alt="Logo"
-                 {% if not data.settings.get('logo_light') %}style="display:none"{% endif %}>
+                 {% if not initial_logo %}style="display:none"{% endif %}>
             <h1 id="page-title" data-i18n="title">{{ data.settings.get('page_title_' + (default_lang or 'en'), '') or t('title', default_lang or 'en') }}</h1>
             <span id="header-status" class="header-status overall-{{ overall }}" data-i18n="{{ 'all_operational' if overall == 'up' else ('major_outage' if overall == 'down' else 'some_issues') }}">{{ t('all_operational' if overall == 'up' else ('major_outage' if overall == 'down' else 'some_issues'), default_lang or 'en') }}</span>
         </div>
@@ -140,5 +143,5 @@ const STATUS_DATA = JSON.parse({{ data | tojson | replace("</", "<\\/") | tojson
 {% endblock %}
 
 {% block scripts %}
-<script src="/static/app.js?v=10"></script>
+<script src="/static/app.js?v=11"></script>
 {% endblock %}

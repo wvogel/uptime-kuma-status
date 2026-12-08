@@ -6,13 +6,6 @@ stages:
   - security
   - deploy
 
-# Make the shared SAST template obligatory — pipeline fails on findings.
-semgrep:
-  allow_failure: false
-
-bandit:
-  allow_failure: false
-
 deploy:
   stage: deploy
   image: alpine/curl

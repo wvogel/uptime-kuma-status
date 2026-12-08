@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+
+- Removed the per-project SAST override; Semgrep and Bandit are mandatory in the shared `it/ci-templates` template now.
+- Runtime images (app and kuma-api) on `python:3.15-slim`
+
+### Changed
 - Dependencies bumped to the latest PyPI releases as of 2026-12-08 (e.g. fastapi 0.136.0 → 0.165.2)
 - `datetime.utcnow()` replaced by timezone-aware `datetime.now(timezone.utc)` in the incident and instance services
 - No default `SECRET_KEY` is shipped any more; a startup warning appears when the variable is missing (API keys would otherwise be stored unencrypted)

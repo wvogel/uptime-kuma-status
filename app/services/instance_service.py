@@ -1,6 +1,6 @@
 import logging
 import secrets
-from datetime import datetime
+from datetime import datetime, timezone
 from cryptography.fernet import Fernet
 from sqlalchemy.orm import Session
 
@@ -8,6 +8,10 @@ from app import config
 from app.models import KumaInstance
 
 log = logging.getLogger(__name__)
+
+
+def _utcnow_naive() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 def _fernet() -> Fernet | None:
@@ -76,7 +80,7 @@ def update_instance(db: Session, instance_id: int, data: dict) -> KumaInstance |
             setattr(inst, key, encrypt_api_key(value))
         else:
             setattr(inst, key, value)
-    inst.updated_at = datetime.utcnow().isoformat()
+    inst.updated_at = _utcnow_naive().isoformat()
     db.commit()
     db.refresh(inst)
     return inst

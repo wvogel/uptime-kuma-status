@@ -1,19 +1,31 @@
 include:
-- project: it/ci-templates
-  file: /security.yml
+  - project: it/ci-templates
+    file: /security.yml
+
 stages:
-- security
-- deploy
+  - security
+  - deploy
+
+# Make the shared SAST template obligatory — pipeline fails on findings.
+semgrep:
+  allow_failure: false
+
+bandit:
+  allow_failure: false
 
 deploy:
   stage: deploy
   image: alpine/curl
   only:
-  - main
+    - main
+  # Gate deploys on security scans.
+  needs:
+    - job: semgrep
+    - job: bandit
   script:
-  - |
-    env | grep '^DEPLOY_WEBHOOK' | while IFS='=' read -r name url; do
-      echo "Triggering ${name}..."
-      curl -f --show-error -X POST "$url"
-      echo " -> OK"
-    done
+    - |
+      env | grep '^DEPLOY_WEBHOOK' | while IFS='=' read -r name url; do
+        echo "Triggering ${name}..."
+        curl -f --show-error -X POST "$url"
+        echo " -> OK"
+      done

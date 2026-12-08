@@ -1,6 +1,10 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 from app.models import Incident, IncidentUpdate
+
+
+def _utcnow() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 def list_incidents(db: Session, active_only: bool = False) -> list[Incident]:
@@ -18,7 +22,7 @@ def create_incident(db: Session, data: dict) -> Incident:
     max_pos = db.query(Incident.position).order_by(Incident.position.desc()).first()
     position = (max_pos[0] + 1) if max_pos else 0
     if "occurred_at" not in data or not data["occurred_at"]:
-        data["occurred_at"] = datetime.utcnow().strftime("%Y-%m-%dT%H:%M")
+        data["occurred_at"] = _utcnow().strftime("%Y-%m-%dT%H:%M")
     inc = Incident(position=position, **data)
     db.add(inc)
     db.commit()
@@ -33,7 +37,7 @@ def update_incident(db: Session, incident_id: int, data: dict) -> Incident | Non
     for key, value in data.items():
         if value is not None:
             setattr(inc, key, value)
-    inc.updated_at = datetime.utcnow().isoformat()
+    inc.updated_at = _utcnow().isoformat()
     db.commit()
     db.refresh(inc)
     return inc
@@ -67,10 +71,10 @@ def create_update(db: Session, incident_id: int, data: dict) -> IncidentUpdate |
     if not inc:
         return None
     if "created_at" not in data or not data.get("created_at"):
-        data["created_at"] = datetime.utcnow().strftime("%Y-%m-%dT%H:%M")
+        data["created_at"] = _utcnow().strftime("%Y-%m-%dT%H:%M")
     upd = IncidentUpdate(incident_id=incident_id, **data)
     db.add(upd)
-    inc.updated_at = datetime.utcnow().isoformat()
+    inc.updated_at = _utcnow().isoformat()
     db.commit()
     db.refresh(upd)
     return upd

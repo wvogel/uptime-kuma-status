@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Releases roll out from the container registry: a tag `vX.Y.Z` builds the image once and pushes it; servers with `DEPLOY_IMAGE` in `.env` pull it instead of building (`deploy.sh`). A push to `main` no longer deploys. Without `DEPLOY_IMAGE` a server builds locally as before.
 - Deploy: `docker compose down`/`up` run with `--remove-orphans`, so renamed or removed services no longer leave stale containers behind.
 - Removed the per-project SAST override; Semgrep and Bandit are mandatory in the shared `it/ci-templates` template now.
 - Runtime images (app and kuma-api) on `python:3.15-slim`

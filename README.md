@@ -76,6 +76,7 @@ docker compose up -d
 | `SECRET_KEY` | *required* | Fernet key for API key encryption |
 | `DATABASE_PATH` | `data/uptime-status.db` | SQLite database path |
 | `CACHE_INTERVAL` | `10` | Fetch interval in seconds |
+| `DEPLOY_IMAGE` | *(empty)* | Repository of the release images (registry/path, no tag); read by `deploy.sh` only, see [Releases and rollout](#releases-and-rollout) |
 
 Generate a secret key:
 ```bash
@@ -85,6 +86,14 @@ python3 -c "import base64,os;print(base64.urlsafe_b64encode(os.urandom(32)).deco
 ### oauth2-proxy.env
 
 See `oauth2-proxy.env.example` for OIDC configuration. Uses Valkey for session storage.
+
+## Releases and rollout
+
+`docker compose up -d` builds the image locally (`uptime-status:latest`) — nothing else is needed for a single server.
+
+The bundled `.gitlab-ci.yml` and `deploy.sh` roll out releases from a container registry instead: a tag `vX.Y.Z` (a push to `main` only runs the checks) builds the image once, pushes it as `<repository>:vX.Y.Z` and then calls the `DEPLOY_WEBHOOK*` URLs. On a server whose `.env` names that repository in `DEPLOY_IMAGE`, `deploy.sh` pulls the image of the latest release tag and only then restarts the stack; if the pull fails, the running version stays up. Without `DEPLOY_IMAGE` the server builds the image itself, as before.
+
+Requirements: a GitLab runner tagged `image-build` (Docker executor with the host's Docker socket), `v*` as a protected tag, and a `docker login` to the registry on each server.
 
 ## Screenshots
 

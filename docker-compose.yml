@@ -6,6 +6,9 @@ x-logging: &default-logging
 
 services:
   uptime-status-admin:
+    # With DEPLOY_IMAGE, deploy.sh pulls the release image and tags it like
+    # this; without, it is built here.
+    image: uptime-status:latest
     build: .
     container_name: uptime-status-admin
     restart: unless-stopped
@@ -27,6 +30,7 @@ services:
       timeout: 5s
 
   uptime-status-public:
+    image: uptime-status:latest
     build: .
     container_name: uptime-status-public
     restart: unless-stopped

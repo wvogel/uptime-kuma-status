@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The sites allowed to embed the public status page are no longer hardcoded: set them as comma-separated origins in `EMBED_ORIGINS` (default: none)
+
 ## [0.3.0] - 2026-12-14
 
 ### Changed

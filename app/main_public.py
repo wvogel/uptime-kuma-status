@@ -18,11 +18,11 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request as StarletteRequest
 
 
-ALLOWED_ORIGINS = {
-    "https://docs.example.com",
-    "https://docs2.example.com",
-    "https://docs3.example.com",
-}
+from app.config import EMBED_ORIGINS
+
+# Sites that may embed the public page in a frame and fetch it cross-origin.
+ALLOWED_ORIGINS = set(EMBED_ORIGINS)
+FRAME_ANCESTORS = " ".join(["frame-ancestors 'self'", *EMBED_ORIGINS])
 
 
 class EmbedMiddleware(BaseHTTPMiddleware):
@@ -42,7 +42,7 @@ class EmbedMiddleware(BaseHTTPMiddleware):
             return resp
 
         response = await call_next(request)
-        response.headers["Content-Security-Policy"] = "frame-ancestors 'self' https://docs.example.com https://docs2.example.com https://docs3.example.com"
+        response.headers["Content-Security-Policy"] = FRAME_ANCESTORS
         if "X-Frame-Options" in response.headers:
             del response.headers["X-Frame-Options"]
         if origin in ALLOWED_ORIGINS:

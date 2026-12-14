@@ -76,6 +76,7 @@ docker compose up -d
 | `SECRET_KEY` | *required* | Fernet key for API key encryption |
 | `DATABASE_PATH` | `data/uptime-status.db` | SQLite database path |
 | `CACHE_INTERVAL` | `10` | Fetch interval in seconds |
+| `EMBED_ORIGINS` | *(empty)* | Comma-separated origins (e.g. `https://wiki.example.org`) that may embed the public status page in a frame |
 | `DEPLOY_IMAGE` | *(empty)* | Repository of the release images (registry/path, no tag); read by `deploy.sh` only, see [Releases and rollout](#releases-and-rollout) |
 
 Generate a secret key:
